@@ -176,7 +176,7 @@ export function OrderCancellationDetails() {
   const navigate = useNavigate()
   const { canEdit } = useModuleCan('order-cancellations')
   const [loading, setLoading] = useState(true)
-  const [saving, setSaving] = useState(false)
+  const [savingAction, setSavingAction] = useState<'approved' | 'rejected' | 'refund' | null>(null)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [noticeRevision, setNoticeRevision] = useState(0)
@@ -231,7 +231,7 @@ export function OrderCancellationDetails() {
     }))) {
       return
     }
-    setSaving(true)
+    setSavingAction(status)
     setNoticeRevision((current) => current + 1)
     setError('')
     setSuccess('')
@@ -245,7 +245,7 @@ export function OrderCancellationDetails() {
     } catch (err) {
       setError(getApiErrorMessage(err, `Failed to ${status === 'approved' ? 'approve' : 'reject'} this request`))
     } finally {
-      setSaving(false)
+      setSavingAction(null)
     }
   }
 
@@ -262,7 +262,7 @@ export function OrderCancellationDetails() {
     ))) {
       return
     }
-    setSaving(true)
+    setSavingAction('refund')
     setNoticeRevision((current) => current + 1)
     setError('')
     setSuccess('')
@@ -278,7 +278,7 @@ export function OrderCancellationDetails() {
     } catch (err) {
       setError(getApiErrorMessage(err, 'Failed to update refund'))
     } finally {
-      setSaving(false)
+      setSavingAction(null)
     }
   }
 
@@ -525,11 +525,11 @@ export function OrderCancellationDetails() {
                 onChange={(e) => setAdminNote(e.target.value)}
               />
               <div className="cancel-decision-actions">
-                <button type="button" className="btn btn-danger" disabled={saving} onClick={() => decide('rejected')}>
-                  {saving ? 'Saving...' : 'Reject'}
+                <button type="button" className="btn btn-danger" disabled={savingAction !== null} onClick={() => decide('rejected')}>
+                  {savingAction === 'rejected' ? 'Saving...' : 'Reject'}
                 </button>
-                <button type="button" className="btn btn-primary" disabled={saving} onClick={() => decide('approved')}>
-                  {saving ? 'Saving...' : 'Approve cancellation'}
+                <button type="button" className="btn btn-primary" disabled={savingAction !== null} onClick={() => decide('approved')}>
+                  {savingAction === 'approved' ? 'Saving...' : 'Approve cancellation'}
                 </button>
               </div>
             </div>
@@ -595,8 +595,8 @@ export function OrderCancellationDetails() {
                 />
               </div>
               <div className="order-update-actions">
-                <button type="submit" className="btn btn-primary" disabled={saving}>
-                  {saving ? 'Updating...' : 'Update refund'}
+                <button type="submit" className="btn btn-primary" disabled={savingAction !== null}>
+                  {savingAction === 'refund' ? 'Updating...' : 'Update refund'}
                 </button>
               </div>
             </form>
